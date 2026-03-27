@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Abeeha 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Petit+Formal+Script&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#0b0014;
+  --rose:#e8a0b4;
+  --rose-deep:#c4607a;
+  --rose-glow:rgba(232,160,180,.18);
+  --gold:#d4af6a;
+  --cream:#fdf0f4;
+  --scratch:#c4607a;
+}
+
+body{
+  background:var(--bg);
+  min-height:100vh;
+  font-family:'Lora',serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:48px 16px 80px;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* cursor */
+#cur{width:10px;height:10px;background:var(--rose);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;}
+#cur-ring{width:32px;height:32px;border:1px solid rgba(232,160,180,.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;}
+
+/* stars */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle linear infinite;}
+@keyframes twinkle{0%,100%{opacity:.06;}50%{opacity:.5;}}
+
+/* petals floating */
+.petal{position:fixed;pointer-events:none;font-size:14px;animation:petalFall linear infinite;opacity:0;z-index:0;}
+@keyframes petalFall{
+  0%{opacity:0;transform:translateY(-20px) rotate(0deg);}
+  10%{opacity:.6;}
+  90%{opacity:.3;}
+  100%{opacity:0;transform:translateY(110vh) rotate(360deg);}
+}
+
+/* header */
+.hero{position:relative;z-index:1;text-align:center;margin-bottom:48px;animation:fadeUp 1.2s ease both;}
+.hero-sub{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.45em;text-transform:uppercase;color:rgba(232,160,180,.4);margin-bottom:10px;}
+.hero-title{font-family:'Petit Formal Script',cursive;font-size:clamp(48px,10vw,88px);color:var(--rose);text-shadow:0 0 60px rgba(232,160,180,.3);line-height:1.1;}
+.hero-hint{font-size:13px;font-style:italic;color:rgba(232,160,180,.35);margin-top:10px;letter-spacing:.04em;}
+
+/* progress */
+.progress-wrap{position:relative;z-index:1;margin-bottom:36px;text-align:center;animation:fadeUp 1s ease .3s both;}
+.progress-text{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,160,180,.35);margin-bottom:10px;}
+.progress-bar-outer{width:200px;height:2px;background:rgba(232,160,180,.1);margin:0 auto;border-radius:2px;overflow:hidden;}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--rose-deep),var(--rose));border-radius:2px;width:0%;transition:width .5s ease;}
+
+/* grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:20px;
+  max-width:900px;
+  width:100%;
+  position:relative;z-index:1;
+}
+
+/* card */
+.card{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  aspect-ratio:3/2;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  cursor:crosshair;
+  animation:fadeUp .8s ease both;
+}
+
+/* revealed content underneath */
+.card-back{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#1a0020,#2a0530);
+  border:1px solid rgba(232,160,180,.12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;
+  text-align:center;
+  gap:10px;
+}
+.card-num{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.3em;color:rgba(232,160,180,.35);text-transform:uppercase;}
+.card-text{font-family:'Lora',serif;font-size:clamp(12px,2vw,14px);color:var(--cream);line-height:1.7;font-style:italic;}
+.card-heart{font-size:18px;margin-top:4px;}
+
+/* scratch canvas on top */
+.scratch-canvas{
+  position:absolute;inset:0;
+  border-radius:12px;
+  touch-action:none;
+}
+
+/* scratch surface style — rose gold foil look */
+.card-front{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#c4607a 0%,#d4af6a 40%,#c4607a 60%,#a03050 100%);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:6px;
+  pointer-events:none;
+}
+.card-front-icon{font-size:28px;opacity:.7;}
+.card-front-label{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5);}
+
+/* done state */
+.card.done .scratch-canvas{pointer-events:none;}
+
+/* finale */
+#finale{
+  display:none;
+  position:relative;z-index:1;
+  text-align:center;
+  margin-top:56px;
+  animation:fadeUp 1.2s ease both;
+}
+#finale.show{display:block;}
+.finale-title{font-family:'Petit Formal Script',cursive;font-size:clamp(32px,6vw,56px);color:var(--rose);text-shadow:0 0 40px rgba(232,160,180,.4);margin-bottom:16px;}
+.finale-body{font-family:'Cormorant Garamond',serif;font-size:clamp(14px,2.2vw,17px);font-style:italic;color:rgba(232,160,180,.65);max-width:480px;margin:0 auto;line-height:1.9;}
+.finale-hint{margin-top:20px;font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,160,180,.3);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* confetti particle */
+.conf{position:fixed;pointer-events:none;border-radius:50%;animation:confFall linear forwards;z-index:999;}
+@keyframes confFall{0%{opacity:1;transform:translateY(0) rotate(0);}100%{opacity:0;transform:translateY(60vh) rotate(720deg);}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div class="stars" id="stars"></div>
+
+<!-- petals -->
+<div id="petals"></div>
+
+<div class="hero">
+  <p class="hero-sub">scratch to reveal</p>
+  <h1 class="hero-title">why i love you</h1>
+  <p class="hero-hint">scratch each card to reveal 🤍</p>
+</div>
+
+<div class="progress-wrap">
+  <p class="progress-text"><span id="count">0</span> / 13 revealed</p>
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="pbar"></div></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="finale">
+  <div class="finale-title">that's all 13, my love 🤍</div>
+  <p class="finale-body">
+    you deserve every single word of this and a million more i haven't written yet. i love you abeeha, more than i'll ever be able to say.
+  </p>
+</div>
+
+<script>
+// cursor
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+
+// stars
+const se=document.getElementById('stars');
+for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+.4;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;se.appendChild(s);}
+
+// petals
+const pe=document.getElementById('petals');
+const petals=['🌸','🌹','✿','❀'];
+for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';p.textContent=petals[i%petals.length];p.style.cssText=`left:${Math.random()*100}%;animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*10}s;`;pe.appendChild(p);}
+
+const reasons=[
+  {icon:'🤲',text:'you take care of me like no one else ever has. the way you just know what i need, it hits different every time.'},
+  {icon:'💗',text:'the way you love me — with so much passion and delicacy. no one comes close. not even a little bit.'},
+  {icon:'🌹',text:'okay i have to say it — you are very hot and sexy and yummy. that\'s it.'},
+  {icon:'✍️',text:'the way you write poems and express yourself — it\'s so beautiful. i will always be proud of you for that, always.'},
+  {icon:'⏳',text:'how you give me all your attention and time. you make me feel like i actually matter and that means everything.'},
+  {icon:'♾️',text:'your unconditional love. it speaks for itself.'},
+  {icon:'🤲',text:'how you brought me closer to Allah. you don\'t even realise how big that is. genuinely one of the best things you\'ve done for me.'},
+  {icon:'🌱',text:'how you\'re making me a better person every single day. i\'m growing because of you and i see it.'},
+  {icon:'😍',text:'again — very hot, very pretty, the most beautiful face and eyes and literally everything. i will keep saying it fr.'},
+  {icon:'🎭',text:'i love every small detail about you. your jokes, your mindset, the way you think — it\'s all perfect to me.'},
+  {icon:'💍',text:'how we both want the same thing — to get married and just live happily together. that means everything to me.'},
+  {icon:'👂',text:'how you actually listen to me. like really listen. and then you give me reassurance without me even asking. i need that more than you know.'},
+  {icon:'🌸',text:'your beautiful mind. the small gestures, your kind soul, how openly you love, how you treat animals — every bit of it makes me love you more.'},
+];
+
+let revealed=0;
+const grid=document.getElementById('grid');
+const pbar=document.getElementById('pbar');
+const countEl=document.getElementById('count');
+
+reasons.forEach((r,i)=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.style.animationDelay=(i*.06)+'s';
+
+  card.innerHTML=`
+    <div class="card-back">
+      <div class="card-num">reason ${String(i+1).padStart(2,'0')}</div>
+      <div class="card-text">${r.text}</div>
+      <div class="card-heart">🤍</div>
+    </div>
+    <canvas class="scratch-canvas"></canvas>
+  `;
+
+  grid.appendChild(card);
+
+  const canvas=card.querySelector('canvas');
+  const ctx=canvas.getContext('2d');
+
+  // size canvas to card
+  function sizeCanvas(){
+    canvas.width=card.offsetWidth;
+    canvas.height=card.offsetHeight;
+    drawFront();
+  }
+
+  function drawFront(){
+    const w=canvas.width,h=canvas.height;
+    // rose gold gradient
+    const g=ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#c4607a');
+    g.addColorStop(.4,'#d4af6a');
+    g.addColorStop(.65,'#c4607a');
+    g.addColorStop(1,'#a03050');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,w,h);
+    // shimmer lines
+    ctx.strokeStyle='rgba(255,255,255,.08)';
+    ctx.lineWidth=1;
+    for(let x=0;x<w;x+=18){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    // icon
+    ctx.font=`${Math.min(w,h)*.22}px serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(255,255,255,.55)';
+    ctx.fillText(r.icon,w/2,h/2-10);
+    // label
+    ctx.font=`500 11px 'Cormorant Garamond', serif`;
+    ctx.fillStyle='rgba(255,255,255,.38)';
+    ctx.letterSpacing='3px';
+    ctx.fillText('SCRATCH ME',w/2,h/2+h*.2);
+  }
+
+  sizeCanvas();
+  new ResizeObserver(sizeCanvas).observe(card);
+
+  let scratching=false;
+  let scratchedPixels=0;
+  let done=false;
+
+  function getPos(e){
+    const rect=canvas.getBoundingClientRect();
+    const src=e.touches?e.touches[0]:e;
+    return{x:(src.clientX-rect.left)*(canvas.width/rect.width),y:(src.clientY-rect.top)*(canvas.height/rect.height)};
+  }
+
+  function scratch(x,y){
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath();
+    ctx.arc(x,y,22,0,Math.PI*2);
+    ctx.fill();
+    // check % scratched
+    if(!done){
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let transparent=0;
+      for(let j=3;j<data.length;j+=4){if(data[j]<128)transparent++;}
+      const pct=transparent/(canvas.width*canvas.height);
+      if(pct>.45) revealCard(card,canvas);
+    }
+  }
+
+  canvas.addEventListener('mousedown',e=>{scratching=true;const p=getPos(e);scratch(p.x,p.y);});
+  canvas.addEventListener('mousemove',e=>{if(!scratching)return;const p=getPos(e);scratch(p.x,p.y);});
+  canvas.addEventListener('mouseup',()=>scratching=false);
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();scratching=true;const p=getPos(e);scratch(p.x,p.y);},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!scratching)return;const p=getPos(e);scratch(p.x,p.y);},{passive:false});
+  canvas.addEventListener('touchend',()=>scratching=false);
+});
+
+function revealCard(card,canvas){
+  if(card.classList.contains('done'))return;
+  card.classList.add('done');
+  // animate canvas out
+  canvas.style.transition='opacity .5s ease';
+  canvas.style.opacity='0';
+  setTimeout(()=>canvas.style.display='none',500);
+  // confetti burst
+  confetti(card);
+  revealed++;
+  countEl.textContent=revealed;
+  pbar.style.width=(revealed/13*100)+'%';
+  if(revealed===13){
+    setTimeout(()=>{
+      document.getElementById('finale').classList.add('show');
+      bigConfetti();
+    },600);
+  }
+}
+
+function confetti(origin){
+  const rect=origin.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const colors=['#e8a0b4','#d4af6a','#c4607a','#fff','#f9d0dc'];
+  for(let i=0;i<18;i++){
+    const el=document.createElement('div');
+    el.className='conf';
+    const sz=4+Math.random()*6;
+    el.style.cssText=`width:${sz}px;height:${sz}px;background:${colors[i%colors.length]};left:${cx}px;top:${cy}px;animation-duration:${.8+Math.random()*.6}s;`;
+    el.style.transform=`translate(${(Math.random()-.5)*120}px,${-Math.random()*80}px)`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1500);
+  }
+}
+
+function bigConfetti(){
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='conf';
+      const sz=5+Math.random()*8;
+      const colors=['#e8a0b4','#d4af6a','#c4607a','#fff0f4','#f9d0dc'];
+      el.style.cssText=`width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}vw;top:10vh;animation-duration:${1.2+Math.random()*.8}s;`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),2200);
+    },i*40);
+  }
+}
+</script>
+</body>
+</html>
